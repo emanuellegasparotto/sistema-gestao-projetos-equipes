@@ -1,0 +1,14 @@
+package com.oracle.gestaoprojetos;
+
+import com.oracle.gestaoprojetos.service.GestaoService;
+import com.oracle.gestaoprojetos.ui.MenuConsole;
+
+public class Main {
+    public static void main(String[] args) {
+        GestaoService service = new GestaoService();
+        service.carregarDadosIniciais();
+
+        MenuConsole menu = new MenuConsole(service);
+        menu.exibir();
+    }
+}

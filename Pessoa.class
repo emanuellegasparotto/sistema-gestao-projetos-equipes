@@ -1,0 +1,85 @@
+package com.oracle.gestaoprojetos.service;
+
+import com.oracle.gestaoprojetos.exception.PrazoInvalidoException;
+import com.oracle.gestaoprojetos.exception.ProjetoNaoEncontradoException;
+import com.oracle.gestaoprojetos.model.*;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class GestaoService {
+    private List<Colaborador> colaboradores = new ArrayList<>();
+    private List<Equipe> equipes = new ArrayList<>();
+    private List<Projeto> projetos = new ArrayList<>();
+
+    public void adicionarColaborador(Colaborador colaborador) {
+        colaboradores.add(colaborador);
+    }
+
+    public void adicionarEquipe(Equipe equipe) {
+        equipes.add(equipe);
+    }
+
+    public void adicionarProjeto(Projeto projeto) throws PrazoInvalidoException {
+        if (projeto.getPrazoEntrega().isBefore(LocalDate.now())) {
+            throw new PrazoInvalidoException("O prazo do projeto não pode ser anterior à data atual.");
+        }
+        projetos.add(projeto);
+    }
+
+    public Projeto buscarProjetoPorId(int id) throws ProjetoNaoEncontradoException {
+        for (Projeto projeto : projetos) {
+            if (projeto.getId() == id) {
+                return projeto;
+            }
+        }
+        throw new ProjetoNaoEncontradoException("Projeto não encontrado.");
+    }
+
+    public List<Colaborador> getColaboradores() {
+        return colaboradores;
+    }
+
+    public List<Equipe> getEquipes() {
+        return equipes;
+    }
+
+    public List<Projeto> getProjetos() {
+        return projetos;
+    }
+
+    public void carregarDadosIniciais() {
+        Colaborador c1 = new Colaborador(1, "Ana Souza", "ana@email.com", "Analista de Sistemas");
+        Colaborador c2 = new Colaborador(2, "Carlos Lima", "carlos@email.com", "Desenvolvedor");
+        Colaborador c3 = new Colaborador(3, "Marina Alves", "marina@email.com", "Designer de Interface");
+
+        adicionarColaborador(c1);
+        adicionarColaborador(c2);
+        adicionarColaborador(c3);
+
+        Equipe equipe = new Equipe(1, "Equipe Oracle Projetos");
+        equipe.adicionarColaborador(c1);
+        equipe.adicionarColaborador(c2);
+        equipe.adicionarColaborador(c3);
+        adicionarEquipe(equipe);
+
+        try {
+            Projeto projeto = new Projeto(
+                    1,
+                    "Sistema de Gestão de Projetos e Equipes",
+                    "Sistema para controlar projetos, tarefas, equipes, prazos e relatórios.",
+                    LocalDate.now().plusDays(30),
+                    equipe
+            );
+
+            projeto.adicionarTarefa(new Tarefa(1, "Criar tela de cadastro de projetos", c3, LocalDate.now().plusDays(5)));
+            projeto.adicionarTarefa(new Tarefa(2, "Implementar cadastro de colaboradores", c2, LocalDate.now().plusDays(10)));
+            projeto.adicionarTarefa(new Tarefa(3, "Gerar relatório de desempenho", c1, LocalDate.now().plusDays(20)));
+
+            adicionarProjeto(projeto);
+        } catch (PrazoInvalidoException e) {
+            System.out.println("Erro ao carregar dados iniciais: " + e.getMessage());
+        }
+    }
+}

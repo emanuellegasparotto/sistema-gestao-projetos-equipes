@@ -1,0 +1,5 @@
+package com.oracle.gestaoprojetos.interfacepkg;
+
+public interface Relatorio {
+    String gerarRelatorio();
+}

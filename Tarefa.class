@@ -1,0 +1,103 @@
+package com.oracle.gestaoprojetos.ui;
+
+import com.oracle.gestaoprojetos.exception.ProjetoNaoEncontradoException;
+import com.oracle.gestaoprojetos.model.Projeto;
+import com.oracle.gestaoprojetos.model.StatusTarefa;
+import com.oracle.gestaoprojetos.model.Tarefa;
+import com.oracle.gestaoprojetos.service.GestaoService;
+
+import java.util.InputMismatchException;
+import java.util.Scanner;
+
+public class MenuConsole {
+    private GestaoService service;
+    private Scanner scanner;
+
+    public MenuConsole(GestaoService service) {
+        this.service = service;
+        this.scanner = new Scanner(System.in);
+    }
+
+    public void exibir() {
+        int opcao = -1;
+
+        while (opcao != 0) {
+            try {
+                System.out.println("\n===== SISTEMA DE GESTÃO DE PROJETOS E EQUIPES =====");
+                System.out.println("1 - Listar colaboradores");
+                System.out.println("2 - Listar equipes");
+                System.out.println("3 - Listar projetos");
+                System.out.println("4 - Ver relatório de um projeto");
+                System.out.println("5 - Concluir tarefa");
+                System.out.println("0 - Sair");
+                System.out.print("Escolha uma opção: ");
+
+                opcao = scanner.nextInt();
+
+                switch (opcao) {
+                    case 1 -> listarColaboradores();
+                    case 2 -> listarEquipes();
+                    case 3 -> listarProjetos();
+                    case 4 -> mostrarRelatorio();
+                    case 5 -> concluirTarefa();
+                    case 0 -> System.out.println("Sistema finalizado.");
+                    default -> System.out.println("Opção inválida.");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Digite apenas números.");
+                scanner.nextLine();
+            } catch (Exception e) {
+                System.out.println("Erro inesperado: " + e.getMessage());
+            }
+        }
+    }
+
+    private void listarColaboradores() {
+        System.out.println("\n--- Colaboradores ---");
+        service.getColaboradores().forEach(System.out::println);
+    }
+
+    private void listarEquipes() {
+        System.out.println("\n--- Equipes ---");
+        service.getEquipes().forEach(System.out::println);
+    }
+
+    private void listarProjetos() {
+        System.out.println("\n--- Projetos ---");
+        service.getProjetos().forEach(System.out::println);
+    }
+
+    private void mostrarRelatorio() throws ProjetoNaoEncontradoException {
+        System.out.print("Informe o ID do projeto: ");
+        int id = scanner.nextInt();
+        Projeto projeto = service.buscarProjetoPorId(id);
+        System.out.println(projeto.gerarRelatorio());
+    }
+
+    private void concluirTarefa() throws ProjetoNaoEncontradoException {
+        System.out.print("Informe o ID do projeto: ");
+        int idProjeto = scanner.nextInt();
+        Projeto projeto = service.buscarProjetoPorId(idProjeto);
+
+        System.out.println("Tarefas do projeto:");
+        for (Tarefa tarefa : projeto.getTarefas()) {
+            System.out.println(tarefa);
+        }
+
+        System.out.print("Informe o ID da tarefa para concluir: ");
+        int idTarefa = scanner.nextInt();
+
+        boolean encontrada = false;
+        for (Tarefa tarefa : projeto.getTarefas()) {
+            if (tarefa.getId() == idTarefa) {
+                tarefa.setStatus(StatusTarefa.CONCLUIDA);
+                encontrada = true;
+                System.out.println("Tarefa concluída com sucesso.");
+            }
+        }
+
+        if (!encontrada) {
+            System.out.println("Tarefa não encontrada.");
+        }
+    }
+}
